@@ -1,4 +1,4 @@
-package com.medisync;
+package com;
 
 public class CrudConfig {
     public final String title, table, idColumn;
