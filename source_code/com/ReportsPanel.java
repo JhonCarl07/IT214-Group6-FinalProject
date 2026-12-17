@@ -1,8 +1,8 @@
 package com;
 
-import javax.swing.*;
 import java.awt.*;
 import java.sql.*;
+import javax.swing.*;
 
 public class ReportsPanel extends JPanel {
     private final JTextArea output = new JTextArea();
@@ -25,11 +25,11 @@ public class ReportsPanel extends JPanel {
             "SELECT COUNT(*) FROM consultation_records"
         };
         String[] labels = {"Patients", "Doctors", "Appointments", "Consultation records"};
-        StringBuilder report = new StringBuilder("MEDISYNC SUMMARY REPORT\\n\\n");
+        StringBuilder report = new StringBuilder("MEDISYNC SUMMARY REPORT\n\n");
         try (Connection con = DB.getConnection()) {
             for (int i=0; i<queries.length; i++) {
                 try (Statement st = con.createStatement(); ResultSet rs = st.executeQuery(queries[i])) {
-                    rs.next(); report.append(labels[i]).append(": ").append(rs.getInt(1)).append('\\n');
+                    rs.next(); report.append(labels[i]).append(": ").append(rs.getInt(1)).append('\n');
                 }
             }
             output.setText(report.toString());
