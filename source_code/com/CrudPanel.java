@@ -1,4 +1,3 @@
-
 package com;
 
 import javax.swing.*;
@@ -18,61 +17,51 @@ public class CrudPanel extends JPanel {
     private final JComponent[] fields;
     private final JTextField search = new JTextField(18);
 
-    private final Font labelFont = new Font("Segoe UI", Font.PLAIN, 15);
-    private final Font inputFont = new Font("Segoe UI", Font.PLAIN, 15);
-    private final Font buttonFont = new Font("Segoe UI", Font.PLAIN, 14);
-
     public CrudPanel(CrudConfig config) {
         this.config = config;
         this.fields = new JComponent[config.columns.length];
 
-        setLayout(new BorderLayout(8, 10));
-        setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        setLayout(new BorderLayout(0, 18));
+        setBackground(Theme.BG);
+        setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
 
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
+        // ---- Header: title + search toolbar ----
+        JLabel title = new JLabel(config.title);
+        title.setFont(Theme.TITLE);
+        title.setForeground(Theme.TEXT);
 
-        JLabel searchLabel = new JLabel("Search:");
-        searchLabel.setFont(labelFont);
-        searchLabel.setForeground(Color.BLACK);
+        Theme.field(search);
+        search.setPreferredSize(new Dimension(200, 40));
+        JButton find = Theme.primary("Search");
+        JButton refresh = Theme.outline("Refresh");
 
-        search.setFont(inputFont);
-        search.setPreferredSize(new Dimension(250, 34));
+        JPanel toolbar = Theme.card(new GridBagLayout());
+        GridBagConstraints t = new GridBagConstraints();
+        t.fill = GridBagConstraints.HORIZONTAL;
+        t.gridx = 0; t.weightx = 1; t.insets = new Insets(0, 0, 0, 10);
+        toolbar.add(search, t);
+        t.gridx = 1; t.weightx = 0;
+        toolbar.add(find, t);
+        t.gridx = 2; t.insets = new Insets(0, 0, 0, 0);
+        toolbar.add(refresh, t);
 
-        JButton find = new JButton("Search");
-        JButton refresh = new JButton("Refresh");
+        JPanel head = new JPanel(new BorderLayout(0, 14));
+        head.setOpaque(false);
+        head.add(title, BorderLayout.NORTH);
+        head.add(toolbar, BorderLayout.CENTER);
+        add(head, BorderLayout.NORTH);
 
-        styleButton(find);
-        styleButton(refresh);
-
-        top.add(searchLabel);
-        top.add(search);
-        top.add(find);
-        top.add(refresh);
-
-        add(top, BorderLayout.NORTH);
-
-        model.addColumn(config.idColumn);
-
+        // ---- Table ----
+        model.addColumn("ID");
         for (String label : config.labels) {
             model.addColumn(label);
         }
 
-        table.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        table.setForeground(Color.BLACK);
-        table.setRowHeight(32);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setAutoResizeMode(JTable.AUTO_RESIZE_SUBSEQUENT_COLUMNS);
-        table.setShowGrid(true);
-        table.setGridColor(new Color(210, 210, 210));
-
-        table.getTableHeader().setFont(
-                new Font("Segoe UI", Font.BOLD, 14)
-        );
-        table.getTableHeader().setForeground(Color.BLACK);
-        table.getTableHeader().setPreferredSize(new Dimension(0, 34));
+        Theme.table(table);
 
         if (config == CrudConfig.PATIENTS) {
-
             table.getColumnModel().getColumn(0).setPreferredWidth(70);
             table.getColumnModel().getColumn(1).setPreferredWidth(130);
             table.getColumnModel().getColumn(2).setPreferredWidth(130);
@@ -80,9 +69,7 @@ public class CrudPanel extends JPanel {
             table.getColumnModel().getColumn(4).setPreferredWidth(120);
             table.getColumnModel().getColumn(5).setPreferredWidth(130);
             table.getColumnModel().getColumn(6).setPreferredWidth(300);
-
         } else if (config == CrudConfig.APPOINTMENTS) {
-
             table.getColumnModel().getColumn(0).setPreferredWidth(80);
             table.getColumnModel().getColumn(1).setPreferredWidth(90);
             table.getColumnModel().getColumn(2).setPreferredWidth(90);
@@ -90,9 +77,7 @@ public class CrudPanel extends JPanel {
             table.getColumnModel().getColumn(4).setPreferredWidth(120);
             table.getColumnModel().getColumn(5).setPreferredWidth(350);
             table.getColumnModel().getColumn(6).setPreferredWidth(120);
-
         } else if (config == CrudConfig.CONSULTATIONS) {
-
             table.getColumnModel().getColumn(0).setPreferredWidth(90);
             table.getColumnModel().getColumn(1).setPreferredWidth(90);
             table.getColumnModel().getColumn(2).setPreferredWidth(170);
@@ -101,84 +86,91 @@ public class CrudPanel extends JPanel {
             table.getColumnModel().getColumn(5).setPreferredWidth(160);
         }
 
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        // Keep ID columns narrow
+        javax.swing.table.TableColumn idCol = table.getColumnModel().getColumn(0);
+        idCol.setMinWidth(40);
+        idCol.setPreferredWidth(50);
+        idCol.setMaxWidth(60);
 
-        JPanel form = new JPanel(new GridBagLayout());
-        form.setBorder(BorderFactory.createEmptyBorder(8, 0, 0, 0));
+        if (config == CrudConfig.APPOINTMENTS) {
+            for (int i = 1; i <= 2; i++) {          // Patient ID, Doctor ID
+                javax.swing.table.TableColumn tc = table.getColumnModel().getColumn(i);
+                tc.setMinWidth(60);
+                tc.setPreferredWidth(90);
+                tc.setMaxWidth(110);
+            }
+        } else if (config == CrudConfig.CONSULTATIONS) {
+            javax.swing.table.TableColumn tc = table.getColumnModel().getColumn(1);  // Appointment ID
+            tc.setMinWidth(60);
+            tc.setPreferredWidth(110);
+            tc.setMaxWidth(130);
+        }
 
+        JScrollPane scroll = new JScrollPane(table);
+        scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+        scroll.getViewport().setBackground(Color.WHITE);
+        add(scroll, BorderLayout.CENTER);
+
+        // ---- Form card: labels above inputs, two columns ----
+        JPanel form = Theme.card(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(6, 6, 6, 10);
-        c.anchor = GridBagConstraints.WEST;
         c.fill = GridBagConstraints.HORIZONTAL;
+        c.anchor = GridBagConstraints.WEST;
+        c.weightx = 1;
 
         for (int i = 0; i < fields.length; i++) {
+            int col = i % 2;
+            int row = (i / 2) * 2;
+            int left = col == 0 ? 0 : 12;
+            int right = col == 0 ? 12 : 0;
 
-            int row = i / 2;
-            int group = (i % 2) * 2;
-
-            JLabel label = new JLabel(config.labels[i] + ":");
-            label.setFont(labelFont);
-            label.setForeground(Color.BLACK);
+            JLabel label = new JLabel(config.labels[i]);
+            label.setFont(Theme.LABEL);
+            label.setForeground(Theme.MUTED);
 
             if (config == CrudConfig.PATIENTS && i == 3) {
-
-                JComboBox<String> gender = new JComboBox<>(
-                        new String[]{"Male", "Female"}
-                );
-                gender.setFont(inputFont);
-                fields[i] = gender;
-
+                fields[i] = new JComboBox<>(new String[]{"Male", "Female"});
             } else if (config == CrudConfig.APPOINTMENTS && i == 5) {
-
-                JComboBox<String> status = new JComboBox<>(
-                        new String[]{"Pending", "Confirmed", "Completed", "Cancelled"}
-                );
-                status.setFont(inputFont);
-                fields[i] = status;
-
+                fields[i] = new JComboBox<>(new String[]{"Pending", "Confirmed", "Completed", "Cancelled"});
             } else {
-
-                JTextField textField = new JTextField();
-                textField.setFont(inputFont);
-                textField.setForeground(Color.BLACK);
-                fields[i] = textField;
+                fields[i] = new JTextField();
             }
+            Theme.field(fields[i]);
+            fields[i].setPreferredSize(new Dimension(220, 40));
 
-            fields[i].setPreferredSize(new Dimension(260, 36));
-
-            c.gridy = row;
-            c.gridx = group;
-            c.weightx = 0;
             c.gridwidth = 1;
+            c.gridx = col;
+            c.gridy = row;
+            c.insets = new Insets(0, left, 4, right);
             form.add(label, c);
 
-            c.gridx = group + 1;
-            c.weightx = 1;
+            c.gridy = row + 1;
+            c.insets = new Insets(0, left, 14, right);
             form.add(fields[i], c);
         }
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        JButton addBtn = Theme.primary("Add");
+        JButton update = Theme.navy("Update selected");
+        JButton delete = Theme.danger("Delete selected");
 
-        JButton add = new JButton("Add");
-        JButton update = new JButton("Update selected");
-        JButton delete = new JButton("Delete selected");
-
-        styleButton(add);
-        styleButton(update);
-        styleButton(delete);
-
-        actions.add(add);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        actions.setOpaque(false);
+        actions.add(addBtn);
+        actions.add(Box.createHorizontalStrut(10));
         actions.add(update);
+        actions.add(Box.createHorizontalStrut(10));
         actions.add(delete);
 
         c.gridx = 0;
-        c.gridy = (fields.length + 1) / 2;
-        c.gridwidth = 4;
-        c.weightx = 1;
+        c.gridy = ((fields.length + 1) / 2) * 2;
+        c.gridwidth = 2;
+        c.fill = GridBagConstraints.NONE;
+        c.insets = new Insets(4, 0, 0, 0);
         form.add(actions, c);
 
         add(form, BorderLayout.SOUTH);
 
+        // ---- Behaviour (unchanged) ----
         find.addActionListener(e -> load(search.getText().trim()));
 
         refresh.addActionListener(e -> {
@@ -186,7 +178,7 @@ public class CrudPanel extends JPanel {
             load("");
         });
 
-        add.addActionListener(e -> insert());
+        addBtn.addActionListener(e -> insert());
         update.addActionListener(e -> updateSelected());
         delete.addActionListener(e -> deleteSelected());
 
@@ -197,13 +189,6 @@ public class CrudPanel extends JPanel {
         });
 
         load("");
-    }
-
-    private void styleButton(JButton button) {
-        button.setFont(buttonFont);
-        button.setForeground(Color.BLACK);
-        button.setFocusPainted(false);
-        button.setPreferredSize(new Dimension(125, 35));
     }
 
     private String getFieldValue(int index) {

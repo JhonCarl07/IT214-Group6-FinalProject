@@ -1,5 +1,6 @@
 package com;
 
+import java.awt.Color;
 import java.awt.Font;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -13,7 +14,7 @@ public class Main {
 
             try {
                 UIManager.setLookAndFeel(
-                    UIManager.getSystemLookAndFeelClassName()
+                    UIManager.getCrossPlatformLookAndFeelClassName()
                 );
             } catch (Exception e) {
                 e.printStackTrace();
@@ -43,6 +44,11 @@ public class Main {
 
             UIManager.put("OptionPane.messageFont", normalFont);
             UIManager.put("OptionPane.buttonFont", boldFont);
+
+            UIManager.put("Panel.background", Theme.BG);
+            UIManager.put("OptionPane.background", Color.WHITE);
+            UIManager.put("OptionPane.messageForeground", Theme.TEXT);
+            UIManager.put("ScrollBar.thumb", Theme.INPUT_BORDER);
 
             new LoginFrame().setVisible(true);
 
